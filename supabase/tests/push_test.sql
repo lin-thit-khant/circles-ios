@@ -1,5 +1,5 @@
 begin;
-select plan(18);
+select plan(19);
 
 -- Ada hosts; Ben, Cy and Dee join.
 insert into auth.users (id, raw_user_meta_data) values
@@ -51,7 +51,7 @@ select is((select user_id from public.notifications where kind = 'reply'), pg_te
   'a reply notifies the update author');
 select is((select title from public.notifications where kind = 'reply'), 'You got a reply', 'reply title');
 
--- A reply from someone the author blocked still queues the notification
+-- No reply push when the author and replier have blocked each other (the reply is hidden)
 select pg_temp.act_as('a');
 select public.block_user(pg_temp.uid('c'));
 select pg_temp.as_admin();
@@ -59,8 +59,17 @@ select admin.assign_reviewer((select v::uuid from t where k = 'ua'), pg_temp.uid
 select pg_temp.act_as('c');
 select public.submit_reply((select v::uuid from t where k = 'ua'), 'Another long enough reply for Ada.');
 select pg_temp.as_admin();
-select is((select count(*) from public.notifications where kind = 'reply' and user_id = pg_temp.uid('a'))::int, 2,
-  'a reply from a blocked member still notifies the author');
+select is((select count(*) from public.notifications where kind = 'reply' and user_id = pg_temp.uid('a'))::int, 1,
+  'no reply push from someone the author blocked');
+select pg_temp.act_as('d');
+select public.block_user(pg_temp.uid('a'));
+select pg_temp.as_admin();
+select admin.assign_reviewer((select v::uuid from t where k = 'ua'), pg_temp.uid('d'));
+select pg_temp.act_as('d');
+select public.submit_reply((select v::uuid from t where k = 'ua'), 'A third long enough reply for Ada.');
+select pg_temp.as_admin();
+select is((select count(*) from public.notifications where kind = 'reply' and user_id = pg_temp.uid('a'))::int, 1,
+  'no reply push from someone who blocked the author');
 
 -- Sunday reminder targets only members who haven't posted
 -- (Scoped to this test's users, so other data in the database doesn't matter.)
