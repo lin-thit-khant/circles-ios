@@ -52,6 +52,9 @@ final class CircleStore {
         return assignments.filter { ids.contains($0.updateId) }
     }
 
+    /// Someone else's update is visible to you this week.
+    var othersPostedThisWeek: Bool { thisWeeksUpdates.contains { $0.authorId != userId } }
+
     var openReviews: Int { myAssignmentsThisWeek.filter { !$0.isDone }.count }
 
     /// The reply lock, mirrored from the database for the UI.

@@ -58,7 +58,7 @@ struct ModerationMenu: View {
             }
         } label: {
             Image(systemName: "ellipsis.circle")
-                .accessibilityLabel("More")
+                .accessibilityLabel("More options for \(store.name(of: authorId))")
         }
         .confirmationDialog("Block \(store.name(of: authorId))?", isPresented: $confirmingBlock, titleVisibility: .visible) {
             Button("Block", role: .destructive) { Task { await store.block(authorId) } }

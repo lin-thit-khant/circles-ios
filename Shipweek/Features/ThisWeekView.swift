@@ -25,7 +25,9 @@ struct ThisWeekView: View {
                     Section("Your reviews") {
                         let total = store.myAssignmentsThisWeek.count
                         if total == 0 {
-                            Text("Nobody else has posted yet. Your replies are already unlocked.")
+                            Text(store.othersPostedThisWeek
+                                 ? "You have no reviews to do. Your replies are unlocked."
+                                 : "Nobody else has posted yet. Your replies are already unlocked.")
                         } else {
                             LabeledContent("Done", value: "\(total - store.openReviews) of \(total)")
                             if store.openReviews > 0 {
