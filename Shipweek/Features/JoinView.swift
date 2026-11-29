@@ -37,7 +37,7 @@ struct JoinView: View {
                 } header: {
                     Text("Your project")
                 } footer: {
-                    Text("Pick the one app you'll post about each week.")
+                    Text("The one app you'll post about each week. Pick every platform it runs on.")
                 }
                 Section {
                     Button("Join circle") {
@@ -52,6 +52,7 @@ struct JoinView: View {
                             working = false
                         }
                     }
+                    .buttonStyle(.borderedProminent)
                     .disabled(working || inviteCode.isEmpty || projectName.isEmpty || displayName.isEmpty)
                 }
                 Section {

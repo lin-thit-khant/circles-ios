@@ -11,8 +11,11 @@ struct SignInView: View {
         NavigationStack {
             Form {
                 Section {
+                } header: {
                     Text("10 mobile devs. One update a week. 2 real replies, guaranteed.")
                         .font(.headline)
+                        .foregroundStyle(.primary)
+                        .textCase(nil)
                 }
                 if !codeSent {
                     Section("Email") {
@@ -28,6 +31,7 @@ struct SignInView: View {
                                 working = false
                             }
                         }
+                        .buttonStyle(.borderedProminent)
                         .disabled(working || !trimmedEmail.contains("@"))
                     }
                 } else {
@@ -42,6 +46,7 @@ struct SignInView: View {
                                 working = false
                             }
                         }
+                        .buttonStyle(.borderedProminent)
                         .disabled(working || code.count != 6)
                         Button("Use a different email") {
                             codeSent = false

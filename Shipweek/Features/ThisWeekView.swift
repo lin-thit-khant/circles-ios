@@ -18,7 +18,7 @@ struct ThisWeekView: View {
                             .buttonStyle(.borderedProminent)
                     }
                 } header: {
-                    Text("Week of \(weekLabel)")
+                    Text("Week of \(weekLabel(store.currentWeek))")
                 }
 
                 if store.myUpdateThisWeek != nil {
@@ -60,13 +60,14 @@ struct ThisWeekView: View {
             .sheet(isPresented: $posting) { PostUpdateView() }
         }
     }
+}
 
-    private var weekLabel: String {
-        let parser = DateFormatter()
-        parser.locale = Locale(identifier: "en_US_POSIX")
-        parser.timeZone = TimeZone(identifier: "UTC")
-        parser.dateFormat = "yyyy-MM-dd"
-        guard let date = parser.date(from: store.currentWeek) else { return store.currentWeek }
-        return date.formatted(.dateTime.month().day())
-    }
+/// "2026-11-23" -> "23 Nov" in the user's locale. Week starts are UTC dates.
+func weekLabel(_ weekStart: String) -> String {
+    let parser = DateFormatter()
+    parser.locale = Locale(identifier: "en_US_POSIX")
+    parser.timeZone = TimeZone(identifier: "UTC")
+    parser.dateFormat = "yyyy-MM-dd"
+    guard let date = parser.date(from: weekStart) else { return weekStart }
+    return date.formatted(Date.FormatStyle(timeZone: TimeZone(identifier: "UTC")!).month().day())
 }

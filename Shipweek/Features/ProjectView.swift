@@ -56,7 +56,7 @@ private struct UpdateSummary: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(update.shipped).lineLimit(2)
-            Text("Week of \(update.weekStart)").font(.caption).foregroundStyle(.secondary)
+            Text("Week of \(weekLabel(update.weekStart))").font(.caption).foregroundStyle(.secondary)
         }
     }
 }
