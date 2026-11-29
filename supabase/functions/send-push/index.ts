@@ -8,6 +8,7 @@ import {
   apnsHost, buildPayload, Environment, importP8, isDeadToken, isTransient,
   makeProviderToken, QueuedNotification,
 } from "./apns.ts";
+import { expiryCutoff } from "./queue.ts";
 
 const BATCH = 100;
 const TOKEN_REUSE_MINUTES = 40;
@@ -20,12 +21,21 @@ Deno.serve(async (req) => {
 
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
+  // Drop anything queued more than 6 hours ago, in dry runs too: no flood of old
+  // pushes when the APNs key is first added, and no endless retries.
+  const { data: expired } = await db.from("notifications")
+    .update({ error: "expired" })
+    .is("sent_at", null).is("error", null)
+    .lt("created_at", expiryCutoff(new Date()))
+    .select("id");
+  if (expired?.length) console.log(`send-push: expired ${expired.length} stale notification(s)`);
+
   const { data: rows, error } = await db.from("notifications")
     .select("id, user_id, kind, title, body, data")
     .is("sent_at", null).is("error", null)
     .order("created_at").limit(BATCH);
   if (error) return json({ error: error.message }, 500);
-  if (!rows?.length) return json({ sent: 0 });
+  if (!rows?.length) return json({ sent: 0, expired: expired?.length ?? 0 });
 
   const keyId = Deno.env.get("APNS_KEY_ID");
   const teamId = Deno.env.get("APNS_TEAM_ID");
@@ -33,7 +43,7 @@ Deno.serve(async (req) => {
   const bundleId = Deno.env.get("APNS_BUNDLE_ID");
   if (!keyId || !teamId || !privateKey || !bundleId) {
     console.log(`send-push dry run: APNS_* secrets not set, leaving ${rows.length} notification(s) unsent`);
-    return json({ dryRun: true, pending: rows.length });
+    return json({ dryRun: true, pending: rows.length, expired: expired?.length ?? 0 });
   }
 
   const providerToken = await getProviderToken(db, keyId, teamId, privateKey);
@@ -77,7 +87,7 @@ Deno.serve(async (req) => {
       await db.from("notifications").update({ error: lastError || "no valid device" }).eq("id", row.id);
     }
   }
-  return json({ sent, processed: rows.length });
+  return json({ sent, processed: rows.length, expired: expired?.length ?? 0 });
 });
 
 // deno-lint-ignore no-explicit-any
