@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Tab bar from the handoff: This week | Review | Project.
+/// Tab bar: This week | Review | Project.
 /// Each tab is a placeholder until step 3 builds the real screens.
 struct RootTabView: View {
     var body: some View {
