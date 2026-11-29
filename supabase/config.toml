@@ -314,3 +314,7 @@ s3_region = "env(S3_REGION)"
 s3_access_key = "env(S3_ACCESS_KEY)"
 # Configures AWS_SECRET_ACCESS_KEY for S3 bucket
 s3_secret_key = "env(S3_SECRET_KEY)"
+
+# Called by the shipweek-send-push cron job with PUSH_CRON_SECRET, not a user JWT.
+[functions.send-push]
+verify_jwt = false

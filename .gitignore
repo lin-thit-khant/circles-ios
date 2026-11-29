@@ -1,6 +1,7 @@
 # Xcode (project is generated from project.yml by XcodeGen)
 *.xcodeproj
 Shipweek/Support/Info.plist
+Shipweek/Support/Shipweek.entitlements
 *.xcworkspace
 xcuserdata/
 DerivedData/
@@ -16,3 +17,6 @@ build/
 .env
 .env.*
 Secrets.xcconfig
+
+# Edge Function secrets (keep the example)
+!supabase/functions/.env.example
