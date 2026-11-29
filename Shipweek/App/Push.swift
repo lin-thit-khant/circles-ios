@@ -15,6 +15,8 @@ final class Push {
     /// The tab MainTabView shows. Tapping a push changes it.
     var selectedTab: AppTab = .thisWeek
     private(set) var deviceToken: String?
+    /// Shows PushExplainerView.
+    var showExplainer = false
     @ObservationIgnored weak var store: CircleStore?
 
     /// Debug builds get sandbox tokens; TestFlight and App Store builds get production ones.
@@ -36,7 +38,18 @@ final class Push {
         }
     }
 
-    /// Asks for permission (once, after joining a circle) and registers if allowed.
+    /// After joining: explain the pushes once, if iOS hasn't asked yet. The
+    /// explainer's button then triggers the system prompt.
+    func offerPermission() async {
+        let key = "pushExplainerShown"
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        guard settings.authorizationStatus == .notDetermined else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        showExplainer = true
+    }
+
+    /// Asks for permission and registers if allowed.
     func requestPermission() async {
         let granted = (try? await UNUserNotificationCenter.current()
             .requestAuthorization(options: [.alert, .sound, .badge])) ?? false

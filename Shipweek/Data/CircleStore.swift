@@ -202,7 +202,7 @@ final class CircleStore {
         }
         if ok {
             await refresh()
-            await Push.shared.requestPermission()  // ask right after joining, not at first launch
+            await Push.shared.offerPermission()  // explain, then ask, right after joining
         }
         return ok
     }

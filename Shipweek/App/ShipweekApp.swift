@@ -67,5 +67,6 @@ struct MainTabView: View {
                 .tabItem { Label("Project", systemImage: "folder") }
                 .tag(AppTab.project)
         }
+        .sheet(isPresented: $push.showExplainer) { PushExplainerView() }
     }
 }
