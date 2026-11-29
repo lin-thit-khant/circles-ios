@@ -1,5 +1,5 @@
 begin;
-select plan(34);
+select plan(36);
 
 -- Users: Ada hosts, Ben, Cy and Dee join, Eve is in no circle.
 insert into auth.users (id, raw_user_meta_data) values
@@ -132,6 +132,14 @@ select lives_ok($$ select admin.assign_reviewer((select v::uuid from t where k =
   'host adds a reviewer');
 select ok(not exists (select 1 from admin.updates_needing_reviewers where update_id = (select v::uuid from t where k = 'uc')),
   'the update now has 2 reviewers');
+
+-- A review you can no longer see (blocked or held) must not keep your replies locked
+select pg_temp.act_as('d');
+select public.submit_reply((select v::uuid from t where k = 'ub'), 'Offline mode matters for commuters.');
+select is(public.replies_unlocked((select v::uuid from t where k = 'ud')), false, 'Dee still has a review open');
+select public.block_user('00000000-0000-0000-0000-00000000000c');
+select is(public.replies_unlocked((select v::uuid from t where k = 'ud')), true,
+  'a review on an update you can no longer see does not lock your replies');
 
 select * from finish();
 rollback;
