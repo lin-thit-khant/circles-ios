@@ -1,0 +1,3 @@
+// Shared build settings. Your Supabase URL and key go in Secrets.xcconfig,
+// which git ignores. Copy Secrets.example.xcconfig to start.
+#include? "Secrets.xcconfig"

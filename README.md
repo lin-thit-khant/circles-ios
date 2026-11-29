@@ -26,9 +26,12 @@ Screens: Join, This week, Post update, Review, Project. Tabs: This week | Review
 
 ```sh
 brew install xcodegen supabase/tap/supabase
+cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # then fill in
 xcodegen generate
 open Shipweek.xcodeproj
 ```
+
+Sign-in is a 6-digit email code. The local stack uses the templates in `supabase/templates/`, and you can read the emails at http://127.0.0.1:54324. On the hosted project, paste `supabase/templates/magic_link.html` into Authentication > Email Templates for both "Magic Link" and "Confirm signup", so the email shows the code instead of a link.
 
 Local backend (needs Docker):
 

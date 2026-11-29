@@ -12,6 +12,16 @@ targets:
     type: application
     platform: iOS
     sources: [Shipweek]
+    configFiles:
+      Debug: Config/Shipweek.xcconfig
+      Release: Config/Shipweek.xcconfig
+    info:
+      path: Shipweek/Support/Info.plist
+      properties:
+        SupabaseURL: $(SUPABASE_URL)
+        SupabaseAnonKey: $(SUPABASE_ANON_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     dependencies:
       - package: Supabase
     settings:
