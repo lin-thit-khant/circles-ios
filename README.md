@@ -47,8 +47,8 @@ Never commit credentials: the APNs `.p8` key, Supabase service keys or `.env` fi
 Run these in the Supabase SQL editor. Clients can't call anything in the `admin` schema.
 
 ```sql
--- Create a Circle (pass your user id to join it as host). Returns the invite code.
-select admin.create_circle('Mobile devs', '<your user id>', 'My app');
+-- Create a Circle (pass your user id and name to join it as host). Returns the invite code.
+select admin.create_circle('Mobile devs', '<your user id>', 'My app', 'Your name');
 
 -- This week's updates with fewer than 2 reviewers still on time.
 select * from admin.updates_needing_reviewers;

@@ -1,5 +1,5 @@
 begin;
-select plan(36);
+select plan(40);
 
 -- Users: Ada hosts, Ben, Cy and Dee join, Eve is in no circle.
 insert into auth.users (id, raw_user_meta_data) values
@@ -140,6 +140,26 @@ select is(public.replies_unlocked((select v::uuid from t where k = 'ud')), false
 select public.block_user('00000000-0000-0000-0000-00000000000c');
 select is(public.replies_unlocked((select v::uuid from t where k = 'ud')), true,
   'a review on an update you can no longer see does not lock your replies');
+
+-- Reply count counts replies hidden from the owner, and only for the owner
+select pg_temp.as_admin();
+insert into t select 'rc', id from public.replies where author_id = '00000000-0000-0000-0000-00000000000c'
+  and update_id = (select v::uuid from t where k = 'ua');
+select pg_temp.act_as('a');
+select public.report_content('rude', null, (select v::uuid from t where k = 'rc'));
+select pg_temp.as_admin();
+select is((select status::text from public.replies where id = (select v::uuid from t where k = 'rc')), 'held',
+  'the reported reply is held');
+select pg_temp.act_as('a');
+select is(public.my_reply_count((select v::uuid from t where k = 'ua')), 2, 'reply count includes the hidden reply');
+select pg_temp.act_as('b');
+select is(public.my_reply_count((select v::uuid from t where k = 'ua')), 0, 'reply count is 0 on someone else''s update');
+
+-- Host name
+select pg_temp.as_admin();
+select admin.create_circle('Second', '00000000-0000-0000-0000-00000000000e', 'Eve app', ' Eve H ');
+select is((select display_name from public.profiles where id = '00000000-0000-0000-0000-00000000000e'),
+  'Eve H', 'create_circle sets the host''s name');
 
 select * from finish();
 rollback;
