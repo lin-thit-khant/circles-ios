@@ -26,9 +26,12 @@ Screens: Join, This week, Post update, Review, Project. Tabs: This week | Review
 
 ```sh
 brew install xcodegen supabase/tap/supabase
+cp Config/Secrets.example.xcconfig Config/Secrets.xcconfig   # then fill in
 xcodegen generate
 open Shipweek.xcodeproj
 ```
+
+Sign-in is a 6-digit email code. The local stack uses the templates in `supabase/templates/`, and you can read the emails at http://127.0.0.1:54324. On the hosted project, paste `supabase/templates/magic_link.html` into Authentication > Email Templates for both "Magic Link" and "Confirm signup", so the email shows the code instead of a link.
 
 Local backend (needs Docker):
 
@@ -44,8 +47,8 @@ Never commit credentials: the APNs `.p8` key, Supabase service keys or `.env` fi
 Run these in the Supabase SQL editor. Clients can't call anything in the `admin` schema.
 
 ```sql
--- Create a Circle (pass your user id to join it as host). Returns the invite code.
-select admin.create_circle('Mobile devs', '<your user id>', 'My app');
+-- Create a Circle (pass your user id and name to join it as host). Returns the invite code.
+select admin.create_circle('Mobile devs', '<your user id>', 'My app', 'Your name');
 
 -- This week's updates with fewer than 2 reviewers still on time.
 select * from admin.updates_needing_reviewers;

@@ -12,6 +12,16 @@ targets:
     type: application
     platform: iOS
     sources: [Shipweek]
+    configFiles:
+      Debug: Config/Shipweek.xcconfig
+      Release: Config/Shipweek.xcconfig
+    info:
+      path: Shipweek/Support/Info.plist
+      properties:
+        SupabaseURL: $(SUPABASE_URL)
+        SupabaseAnonKey: $(SUPABASE_ANON_KEY)
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
     dependencies:
       - package: Supabase
     settings:
@@ -30,6 +40,9 @@ targets:
     sources: [ShipweekTests]
     dependencies:
       - target: Shipweek
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Shipweek:
     build:
