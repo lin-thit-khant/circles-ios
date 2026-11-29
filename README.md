@@ -38,3 +38,25 @@ supabase test db
 ```
 
 Never commit credentials: the APNs `.p8` key, Supabase service keys or `.env` files.
+
+## Hosting a Circle
+
+Run these in the Supabase SQL editor. Clients can't call anything in the `admin` schema.
+
+```sql
+-- Create a Circle (pass your user id to join it as host). Returns the invite code.
+select admin.create_circle('Mobile devs', '<your user id>', 'My app');
+
+-- This week's updates with fewer than 2 reviewers still on time.
+select * from admin.updates_needing_reviewers;
+
+-- Add a reviewer, or move a missed review to someone else.
+select admin.assign_reviewer('<update id>', '<user id>');
+select admin.reassign_review('<assignment id>', '<new user id>');
+
+-- Moderation: reported content is hidden until you decide.
+select * from admin.open_reports;
+select admin.resolve_report('<report id>', 'visible');  -- or 'removed'
+```
+
+Weeks run Monday to Sunday in UTC.
