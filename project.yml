@@ -40,6 +40,9 @@ targets:
     sources: [ShipweekTests]
     dependencies:
       - target: Shipweek
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   Shipweek:
     build:
