@@ -2,8 +2,6 @@
 
 Invite-only circles of 10 mobile developers. Each member posts one update a week and is guaranteed 2 real replies within 48 hours.
 
-Spec: `circles-handoff.md` in the project files.
-
 ## Layout
 
 - `project.yml`: the Xcode project, generated with [XcodeGen](https://github.com/yonaskolb/XcodeGen). The `.xcodeproj` is not committed.
