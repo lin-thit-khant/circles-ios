@@ -47,18 +47,24 @@ struct ModerationMenu: View {
     var replyId: UUID?
     @Environment(CircleStore.self) private var store
     @State private var confirmingBlock = false
+    @State private var confirmingReport = false
 
     var body: some View {
         Menu {
-            Button("Report", systemImage: "flag") {
-                Task { await store.report(updateId: updateId, replyId: replyId, reason: "Reported from app") }
-            }
+            Button("Report", systemImage: "flag") { confirmingReport = true }
             Button("Block \(store.name(of: authorId))", systemImage: "hand.raised", role: .destructive) {
                 confirmingBlock = true
             }
         } label: {
             Image(systemName: "ellipsis.circle")
                 .accessibilityLabel("More options for \(store.name(of: authorId))")
+        }
+        .confirmationDialog("Report this?", isPresented: $confirmingReport, titleVisibility: .visible) {
+            Button("Report", role: .destructive) {
+                Task { await store.report(updateId: updateId, replyId: replyId, reason: "Reported from app") }
+            }
+        } message: {
+            Text("It's hidden until your host reviews it.")
         }
         .confirmationDialog("Block \(store.name(of: authorId))?", isPresented: $confirmingBlock, titleVisibility: .visible) {
             Button("Block", role: .destructive) { Task { await store.block(authorId) } }
