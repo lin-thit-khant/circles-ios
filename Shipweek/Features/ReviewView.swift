@@ -100,6 +100,7 @@ struct ReplyView: View {
                             working = false
                         }
                     }
+                    .buttonStyle(.borderedProminent)
                     .disabled(working || !Rules.isValidReply(body_))
                 }
             }

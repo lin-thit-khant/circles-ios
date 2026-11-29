@@ -60,6 +60,7 @@ struct JoinView: View {
                 }
             }
             .navigationTitle("Join a circle")
+            .refreshable { await store.refresh() }
         }
     }
 }

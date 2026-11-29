@@ -191,6 +191,11 @@ final class CircleStore {
         return ok
     }
 
+    /// Replies on your own update, counting ones hidden from you. 0 on failure.
+    func replyCount(_ updateId: UUID) async -> Int {
+        (try? await client.rpc("my_reply_count", params: ["p_update_id": updateId]).execute().value) ?? 0
+    }
+
     func setHelpful(_ reply: Reply, _ helpful: Bool) async {
         let ok = await run {
             try await self.client.rpc("set_reply_helpful", params: HelpfulParams(p_reply_id: reply.id, p_helpful: helpful)).execute()

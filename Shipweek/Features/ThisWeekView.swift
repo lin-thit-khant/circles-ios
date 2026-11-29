@@ -37,7 +37,7 @@ struct ThisWeekView: View {
                 }
 
                 Section("Circle") {
-                    ForEach(store.members) { member in
+                    ForEach(store.members.filter { !store.blockedIds.contains($0.id) }) { member in
                         let posted = store.thisWeeksUpdates.contains { $0.authorId == member.id }
                         HStack {
                             VStack(alignment: .leading) {

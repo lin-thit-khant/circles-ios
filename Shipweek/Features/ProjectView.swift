@@ -65,6 +65,8 @@ private struct UpdateSummary: View {
 struct UpdateDetailView: View {
     let updateId: UUID
     @Environment(CircleStore.self) private var store
+    /// All replies on this update, including ones hidden from you.
+    @State private var totalReplies = 0
 
     var body: some View {
         List {
@@ -82,6 +84,7 @@ struct UpdateDetailView: View {
         .navigationTitle("Your update")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await store.refresh() }
+        .task(id: store.replies(on: updateId).count) { totalReplies = await store.replyCount(updateId) }
     }
 
     @ViewBuilder
@@ -93,7 +96,8 @@ struct UpdateDetailView: View {
                 Label("Finish your \(store.openReviews) review\(store.openReviews == 1 ? "" : "s") to unlock replies",
                       systemImage: "lock.fill")
             } else if replies.isEmpty {
-                Text("No replies yet. You'll get 2 within 48 hours.").foregroundStyle(.secondary)
+                Text(totalReplies > 0 ? "No replies to show." : "No replies yet. You'll get 2 within 48 hours.")
+                    .foregroundStyle(.secondary)
             } else {
                 ForEach(replies) { reply in
                     ReplyRow(reply: reply)
