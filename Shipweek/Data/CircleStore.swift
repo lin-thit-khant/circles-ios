@@ -24,6 +24,8 @@ final class CircleStore {
     private(set) var replies: [Reply] = []
     private(set) var blockedIds: Set<UUID> = []
     var errorMessage: String?
+    /// A short confirmation to show once, like after a report.
+    var notice: String?
 
     private let client = Backend.client
 
@@ -52,6 +54,9 @@ final class CircleStore {
         return assignments.filter { ids.contains($0.updateId) }
     }
 
+    /// Someone else's update is visible to you this week.
+    var othersPostedThisWeek: Bool { thisWeeksUpdates.contains { $0.authorId != userId } }
+
     var openReviews: Int { myAssignmentsThisWeek.filter { !$0.isDone }.count }
 
     /// The reply lock, mirrored from the database for the UI.
@@ -77,6 +82,11 @@ final class CircleStore {
     // MARK: Session
 
     func start() async {
+        let launchedKey = "hasLaunchedBefore"
+        if !UserDefaults.standard.bool(forKey: launchedKey) {
+            try? await client.auth.signOut(scope: .local)
+            UserDefaults.standard.set(true, forKey: launchedKey)
+        }
         for await (_, session) in client.auth.authStateChanges {
             userId = session?.user.id
             if session == nil {
@@ -93,7 +103,16 @@ final class CircleStore {
     }
 
     func verify(email: String, code: String) async -> Bool {
-        await run { _ = try await self.client.auth.verifyOTP(email: email, token: code, type: .email) }
+        do {
+            _ = try await client.auth.verifyOTP(email: email, token: code, type: .email)
+            return true
+        } catch let error as AuthError where error.errorCode == .otpExpired {
+            errorMessage = "That code didn't work. Check it or send a new one."
+            return false
+        } catch {
+            errorMessage = Self.friendly(error)
+            return false
+        }
     }
 
     func signOut() async {
@@ -211,7 +230,10 @@ final class CircleStore {
                 p_reason: reason, p_update_id: updateId, p_reply_id: replyId
             )).execute()
         }
-        if ok { await refresh() }
+        if ok {
+            await refresh()  // first, so a screen showing the hidden content can close
+            notice = "Reported. Your host will review it."
+        }
     }
 
     func block(_ userId: UUID) async {

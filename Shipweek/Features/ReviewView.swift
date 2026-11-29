@@ -16,7 +16,9 @@ struct ReviewView: View {
                     ContentUnavailableView(
                         "Nothing to review yet",
                         systemImage: "tray",
-                        description: Text("You posted first this week. Your host may add a review for you later.")
+                        description: Text(store.othersPostedThisWeek
+                                          ? "You have no reviews to do right now. Your host may add one later."
+                                          : "You posted first this week. Your host may add a review for you later.")
                     )
                 } else {
                     ForEach(store.myAssignmentsThisWeek) { assignment in
@@ -107,6 +109,9 @@ struct ReplyView: View {
         }
         .navigationTitle(store.name(of: update.authorId))
         .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: store.update(update.id) == nil) { _, hidden in
+            if hidden { dismiss() }  // reported, or its author was blocked
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 ModerationMenu(authorId: update.authorId, updateId: update.id)
