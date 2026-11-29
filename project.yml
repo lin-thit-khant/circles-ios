@@ -1,0 +1,39 @@
+name: Shipweek
+options:
+  bundleIdPrefix: com.linthitkhant
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.0.0
+targets:
+  Shipweek:
+    type: application
+    platform: iOS
+    sources: [Shipweek]
+    dependencies:
+      - package: Supabase
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.linthitkhant.shipweek
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Shipweek
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+  ShipweekTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ShipweekTests]
+    dependencies:
+      - target: Shipweek
+schemes:
+  Shipweek:
+    build:
+      targets:
+        Shipweek: all
+    test:
+      targets: [ShipweekTests]
