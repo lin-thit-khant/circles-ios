@@ -22,6 +22,10 @@ targets:
         SupabaseAnonKey: $(SUPABASE_ANON_KEY)
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+    entitlements:
+      path: Shipweek/Support/Shipweek.entitlements
+      properties:
+        aps-environment: development
     dependencies:
       - package: Supabase
     settings:

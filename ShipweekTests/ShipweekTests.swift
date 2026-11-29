@@ -58,3 +58,13 @@ struct WeekTests {
         #expect(Rules.weekStart(for: date("2026-12-02T12:00:00Z")) == "2026-11-30")
     }
 }
+
+@Suite struct PushRoutingTests {
+    @Test func eachKindOpensItsTab() {
+        #expect(Push.tab(for: "review") == .review)
+        #expect(Push.tab(for: "reply") == .project)
+        #expect(Push.tab(for: "reminder") == .thisWeek)
+        #expect(Push.tab(for: "something-else") == nil)
+        #expect(Push.tab(for: nil) == nil)
+    }
+}

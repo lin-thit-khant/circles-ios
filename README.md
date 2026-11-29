@@ -42,6 +42,27 @@ supabase test db
 
 Never commit credentials: the APNs `.p8` key, Supabase service keys or `.env` files.
 
+## Push notifications
+
+Three pushes: **You have a review** (a review is assigned to you), **You got a reply** (someone replied to your update) and **Time to post** (Sundays 12:00 UTC, to members who haven't posted that week).
+
+How it works: triggers and a pg_cron job add rows to `notifications`; every minute the `shipweek-send-push` cron job calls the `send-push` Edge Function, which sends them through APNs and records the result. The app asks for permission right after you join a circle, and tapping a push opens Review, Project or This week.
+
+Setup on the hosted project:
+
+1. Deploy the function: `supabase functions deploy send-push`.
+2. Set the function secrets (names in `supabase/functions/.env.example`):
+   `PUSH_CRON_SECRET` (any long random string), `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_PRIVATE_KEY` (the .p8 file's contents) and `APNS_BUNDLE_ID`.
+   Without the APNS ones the function does a dry run and leaves notifications queued.
+3. In the SQL editor, give the cron job the function URL and the same secret:
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co/functions/v1', 'shipweek_functions_url');
+select vault.create_secret('<PUSH_CRON_SECRET>', 'shipweek_push_cron_secret');
+```
+
+Debug builds register sandbox tokens; TestFlight and App Store builds register production ones.
+
 ## Hosting a Circle
 
 Run these in the Supabase SQL editor. Clients can't call anything in the `admin` schema.

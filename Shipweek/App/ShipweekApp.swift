@@ -2,13 +2,17 @@ import SwiftUI
 
 @main
 struct ShipweekApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store = CircleStore()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
-                .task { await store.start() }
+                .task {
+                    Push.shared.store = store
+                    await store.start()
+                }
         }
     }
 }
@@ -48,16 +52,21 @@ struct RootView: View {
 
 struct MainTabView: View {
     @Environment(CircleStore.self) private var store
+    @Bindable private var push = Push.shared
 
     var body: some View {
-        TabView {
+        TabView(selection: $push.selectedTab) {
             ThisWeekView()
                 .tabItem { Label("This week", systemImage: "calendar") }
+                .tag(AppTab.thisWeek)
             ReviewView()
                 .tabItem { Label("Review", systemImage: "text.bubble") }
                 .badge(store.openReviews)
+                .tag(AppTab.review)
             ProjectView()
                 .tabItem { Label("Project", systemImage: "folder") }
+                .tag(AppTab.project)
         }
+        .sheet(isPresented: $push.showExplainer) { PushExplainerView() }
     }
 }
