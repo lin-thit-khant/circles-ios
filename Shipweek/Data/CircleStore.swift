@@ -28,6 +28,7 @@ final class CircleStore {
     var notice: String?
 
     private let client = Backend.client
+    private var checkedPush = false
 
     // MARK: Derived state
 
@@ -116,10 +117,19 @@ final class CircleStore {
     }
 
     func signOut() async {
+        if let token = Push.shared.deviceToken {
+            _ = try? await client.rpc("unregister_device", params: ["p_token": token]).execute()
+        }
         _ = await run { try await self.client.auth.signOut() }
     }
 
+    /// Saves this device's push token. Failures are quiet: pushes are a bonus.
+    func registerDevice(token: String, environment: String) async {
+        _ = try? await client.rpc("register_device", params: ["p_token": token, "p_environment": environment]).execute()
+    }
+
     private func reset() {
+        checkedPush = false
         circle = nil
         members = []
         projects = []
@@ -169,6 +179,10 @@ final class CircleStore {
             self.replies = try await replies
             blockedIds = try await Set(blocks.map(\.blockedId))
             phase = .ready
+            if !checkedPush {
+                checkedPush = true
+                await Push.shared.registerIfAllowed()
+            }
         } catch {
             errorMessage = error.localizedDescription
             if phase == .loading { phase = .ready }
@@ -186,7 +200,10 @@ final class CircleStore {
                 p_platforms: platforms.map(\.rawValue).sorted()
             )).execute()
         }
-        if ok { await refresh() }
+        if ok {
+            await refresh()
+            await Push.shared.requestPermission()  // ask right after joining, not at first launch
+        }
         return ok
     }
 
